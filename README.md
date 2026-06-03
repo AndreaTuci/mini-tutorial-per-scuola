@@ -253,3 +253,89 @@ Infine il template con un form semplicissimo. L'attributo `method="post"` indica
 
 Il collegamento tra form e view sta tutto nell'attributo `name` di ogni campo: `name="titolo"` nell'HTML corrisponde a `request.POST.get("titolo")` nella view. Ripassando i valori `titolo` e `testo` nel context in caso di errore, il form si ripresenta già compilato invece di costringere l'utente a riscrivere tutto.
 
+## Gestire CSS e JavaScript (file statici)
+
+In Django i file che non vengono generati dinamicamente — fogli di stile, JavaScript, immagini, font — si chiamano **file statici** e sono gestiti dall'app `django.contrib.staticfiles` (già presente in `INSTALLED_APPS`). L'idea è semplice: i file stanno in cartelle apposite e Django sa come ritrovarli e servirli al browser.
+
+Per gli asset **globali** del progetto (validi per tutto il sito) usiamo una cartella `static/` alla radice del progetto, organizzata per tipo:
+
+```
+test_project/        ← radice del progetto (dove c'è manage.py)
+└── static/
+    ├── css/
+    │   └── style.css
+    └── js/
+        └── main.js
+```
+
+Perché Django guardi in questa cartella va aggiunta qualche riga in `settings.py`, in fondo alla sezione dei file statici:
+
+```python
+# test_project/settings.py
+
+# URL pubblico da cui vengono serviti i file statici (es. /static/css/style.css)
+STATIC_URL = 'static/'
+
+# Cartelle in cui Django cerca i file statici durante lo sviluppo.
+# Qui usiamo una cartella "static/" a livello di progetto per gli asset globali.
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+# Cartella di destinazione di "collectstatic" (usata in produzione).
+# In sviluppo, con DEBUG=True, non serve: Django serve i file da STATICFILES_DIRS.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+```
+
+A questo punto, nei template, **non** si scrive mai il percorso del file a mano: si carica il tag `{% load static %}` in cima e si usa `{% static '...' %}` per generare l'URL corretto. In questo modo, se un domani cambia `STATIC_URL` o si passa a un CDN, i template continuano a funzionare senza modifiche.
+
+```html
+{% load static %}
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titolo %}test_project{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    {% block contenuto %}{% endblock %}
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
+```
+
+Conviene mettere questo template in `core/templates/core/base.html` e farne il **layout base**: le altre pagine lo ereditano con `{% extends %}` e riempiono solo i blocchi, evitando di ripetere ogni volta `head`, CSS e JS.
+
+```html
+<!-- core/templates/core/lista_articoli.html -->
+{% extends "core/base.html" %}
+
+{% block titolo %}Articoli{% endblock %}
+
+{% block contenuto %}
+    <h1>Articoli</h1>
+    {% for articolo in articoli %}
+        <article>
+            <h2>{{ articolo.titolo }}</h2>
+            <p>{{ articolo.testo }}</p>
+        </article>
+    {% endfor %}
+{% endblock %}
+```
+
+In **sviluppo** (`DEBUG = True`) non serve fare altro: con `python manage.py runserver` Django serve automaticamente i file da `static/`. Per controllare che un file venga trovato si può usare:
+
+```bash
+python manage.py findstatic css/style.css
+```
+
+In **produzione**, invece, i file statici non vengono serviti da Django ma raccolti in un'unica cartella (`STATIC_ROOT`) con il comando seguente, e poi serviti dal web server. La cartella `staticfiles/` generata è quindi un artefatto e va esclusa dal versionamento (infatti è già nel `.gitignore`):
+
+```bash
+python manage.py collectstatic
+```
+
+

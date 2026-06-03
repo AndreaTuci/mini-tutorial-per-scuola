@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'core',
 ]
 
 MIDDLEWARE = [
@@ -54,7 +55,7 @@ ROOT_URLCONF = 'test_project.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],  # Cartella globale per i template
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -114,4 +115,15 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
+# URL pubblico da cui vengono serviti i file statici (es. /static/css/style.css)
 STATIC_URL = 'static/'
+
+# Cartelle in cui Django cerca i file statici durante lo sviluppo.
+# Qui usiamo una cartella "static/" a livello di progetto per gli asset globali.
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+# Cartella di destinazione di "collectstatic" (usata in produzione).
+# In sviluppo, con DEBUG=True, non serve: Django serve i file da STATICFILES_DIRS.
+STATIC_ROOT = BASE_DIR / 'staticfiles'

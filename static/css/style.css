@@ -1,0 +1,55 @@
+/* Foglio di stile globale del progetto */
+
+:root {
+    --colore-primario: #2c3e50;
+    --colore-accento: #2980b9;
+    --colore-testo: #333;
+    --colore-sfondo: #f7f7f7;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--colore-testo);
+    background: var(--colore-sfondo);
+    margin: 0;
+    padding: 2rem;
+    line-height: 1.6;
+}
+
+h1 {
+    color: var(--colore-primario);
+}
+
+a {
+    color: var(--colore-accento);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+article {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+button {
+    background: var(--colore-accento);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--colore-primario);
+}
